@@ -23,6 +23,7 @@ class Scanner {
     private void scanToken(){
         char c = advance();
         switch (c) {
+
             case '(': addToken(LEFT_PAREN); break;
             case ')': addToken(RIGHT_PAREN); break;
             case '{': addToken(LEFT_BRACE); break;
@@ -33,6 +34,7 @@ class Scanner {
             case '+': addToken(PLUS); break;
             case ';': addToken(SEMICOLON); break;
             case '*': addToken(STAR); break;
+            case '"': string();break;
 
 
             case '!': addToken(match('=') ? BANG_EQUAL : BANG);break;
@@ -57,11 +59,30 @@ class Scanner {
                 line++;
                 break;
 
+
             default:
                 Lox.error(line,"Unexpected character.");
                 break;
         }
     }
+
+    private void string() {
+        while(peek() != '"' && !isAtEnd()){
+            if(peek() == '\n') line++;
+            advance();
+        }
+
+        if(isAtEnd()){
+            Lox.error(line,"Unterminated string.");
+            return;
+        }
+
+        advance();
+
+        String value = source.substring(start+1,current-1);
+        addToken(STRING,value);
+    }
+
 
     private boolean match(char expected){
         if(isAtEnd()) return false;
