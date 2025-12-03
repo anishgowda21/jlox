@@ -1,4 +1,4 @@
-package com.learnInterpretor;
+package com.learnInterpretor.Lox;
 
 public enum TokenType{
     // Single-character tokens.

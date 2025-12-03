@@ -1,4 +1,4 @@
-package com.learnInterpretor;
+package com.learnInterpretor.Lox;
 
 import java.io.BufferedReader;
 import java.io.IOException;

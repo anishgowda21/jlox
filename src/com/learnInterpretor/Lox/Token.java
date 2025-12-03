@@ -1,4 +1,4 @@
-package com.learnInterpretor;
+package com.learnInterpretor.Lox;
 
 public class Token {
     final TokenType type;
