@@ -19,30 +19,32 @@ primary        → NUMBER | STRING | "true" | "false" | "nil"
 for example: in 5-3+5 == 4/43*34 we consider the == at end.
 */
 class Parser {
-    private static class ParseError extends RuntimeException {}
+    private static class ParseError extends RuntimeException {
+    }
+
     private final List<Token> tokens;
     private int current = 0;
 
-    Parser(List<Token> tokens){
+    Parser(List<Token> tokens) {
         this.tokens = tokens;
     }
 
-    Expr parse(){
+    Expr parse() {
         try {
             return expression();
-        } catch (ParseError error){
+        } catch (ParseError error) {
             return null;
         }
     }
 
-    private Expr expression(){
+    private Expr expression() {
         return equality();
     }
 
-    private Expr equality(){
+    private Expr equality() {
         Expr expr = comparison();
 
-        while(match(EQUAL_EQUAL, BANG_EQUAL)){
+        while (match(EQUAL_EQUAL, BANG_EQUAL)) {
             Token operator = previous();
             Expr right = comparison();
             expr = new Expr.Binary(expr, operator, right);
@@ -50,13 +52,13 @@ class Parser {
         return expr;
     }
 
-    private Expr comparison(){
+    private Expr comparison() {
         Expr expr = term();
 
-        while(match(LESS_EQUAL,LESS,GREATER_EQUAL,GREATER)){
+        while (match(LESS_EQUAL, LESS, GREATER_EQUAL, GREATER)) {
             Token operator = previous();
             Expr right = term();
-            expr = new Expr.Binary(expr,operator,right);
+            expr = new Expr.Binary(expr, operator, right);
         }
 
         return expr;
@@ -65,10 +67,10 @@ class Parser {
     private Expr term() {
         Expr expr = factor();
 
-        while(match(PLUS,MINUS)){
+        while (match(PLUS, MINUS)) {
             Token operator = previous();
             Expr right = factor();
-            expr = new Expr.Binary(expr,operator,right);
+            expr = new Expr.Binary(expr, operator, right);
         }
 
         return expr;
@@ -77,20 +79,20 @@ class Parser {
     private Expr factor() {
         Expr expr = unary();
 
-        while(match(STAR,SLASH)){
+        while (match(STAR, SLASH)) {
             Token operator = previous();
             Expr right = unary();
-            expr = new Expr.Binary(expr,operator,right);
+            expr = new Expr.Binary(expr, operator, right);
         }
 
         return expr;
     }
 
     private Expr unary() {
-        if(match(BANG,MINUS)){
+        if (match(BANG, MINUS)) {
             Token operator = previous();
             Expr right = unary();
-            return new Expr.Unary(operator,right);
+            return new Expr.Unary(operator, right);
         }
 
         return primary();
@@ -116,7 +118,7 @@ class Parser {
     private void synchronize() {
         advance();
 
-        while (!isAtEnd()){
+        while (!isAtEnd()) {
             if (previous().type == SEMICOLON) return;
 
             switch (peek().type) {
@@ -135,33 +137,34 @@ class Parser {
         }
     }
 
-    private boolean match(TokenType... types){
+    private boolean match(TokenType... types) {
         for (TokenType type : types) {
-            if (check(type)){
+            if (check(type)) {
                 advance();
-                return  true;
+                return true;
             }
         }
-        return  false;
+        return false;
     }
+
     private ParseError error(Token token, String message) {
         Lox.error(token, message);
         return new ParseError();
     }
 
-    private boolean check(TokenType type){
-        if(isAtEnd()) return false;
-        return  peek().type == type;
+    private boolean check(TokenType type) {
+        if (isAtEnd()) return false;
+        return peek().type == type;
     }
 
-    private Token advance(){
+    private Token advance() {
         if (!isAtEnd()) current++;
         return previous();
     }
 
-    private Token consume (TokenType type,String message){
-        if(check(type)) return advance();
-        throw error(peek(),message);
+    private Token consume(TokenType type, String message) {
+        if (check(type)) return advance();
+        throw error(peek(), message);
     }
 
     private boolean isAtEnd() {

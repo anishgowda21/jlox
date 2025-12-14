@@ -9,7 +9,7 @@ public class GenerateAst {
 
     private static void defineAst(
             String outputDir, String baseName, List<String> types
-    )throws IOException{
+    ) throws IOException {
         String path = outputDir + "/" + baseName + ".java";
         PrintWriter writer = new PrintWriter(path, "UTF-8");
 
@@ -19,8 +19,7 @@ public class GenerateAst {
         writer.println();
         writer.println("abstract class " + baseName + " {");
 
-        defineVisitor(writer,baseName,types);
-
+        defineVisitor(writer, baseName, types);
 
 
         for (String type : types) {
@@ -35,10 +34,11 @@ public class GenerateAst {
         writer.close();
 
     }
-    private static void defineVisitor(PrintWriter writer,String baseName, List<String> types){
+
+    private static void defineVisitor(PrintWriter writer, String baseName, List<String> types) {
         writer.println("  interface Visitor<R> {");
 
-        for (String type:types){
+        for (String type : types) {
             String typeName = type.split(":")[0].trim();
             writer.println("    R visit" + typeName + baseName + "(" +
                     typeName + " " + baseName.toLowerCase() + ");");
@@ -82,7 +82,7 @@ public class GenerateAst {
     }
 
     public static void main(String[] args) throws IOException {
-        if(args.length  != 1){
+        if (args.length != 1) {
             System.err.println("Usage: generate_ast <output directory>");
             System.exit(64);
         }
