@@ -10,6 +10,8 @@ import java.util.List;
 
 public class Lox {
     static boolean hadError = false;
+    static boolean hadRuntimeError = false;
+    private static final Interpreter interpreter = new Interpreter();
 
     private static void run(String source) {
         Scanner scanner = new Scanner(source);
@@ -23,7 +25,9 @@ public class Lox {
 
         if (hadError) return;
 
-        System.out.println(new AstPrinter().print(expression));
+        interpreter.interpret(expression);
+
+//        System.out.println(new AstPrinter().print(expression));
     }
 
     private static void runPrompt() throws IOException {
@@ -37,6 +41,12 @@ public class Lox {
             run(line);
             hadError = false;
         }
+    }
+
+    static void runtimeError(RuntimeError error) {
+        System.err.println(error.getMessage() +
+                "\n[line " + error.token.line + "]");
+        hadRuntimeError = true;
     }
 
     static void error(int line, String message) {
@@ -65,6 +75,7 @@ public class Lox {
 
         // Indicate an error in the exit code.
         if (hadError) System.exit(65);
+        if (hadRuntimeError) System.exit(70);
     }
 
 
