@@ -16,18 +16,15 @@ public class Lox {
     private static void run(String source) {
         Scanner scanner = new Scanner(source);
         List<Token> tokens = scanner.scanTokens();
-//        for (Token token : tokens) {
-//            System.out.println(token);
-//        }
+
 
         Parser parser = new Parser(tokens);
-        Expr expression = parser.parse();
+        List<Stmt> statements = parser.parse();
 
         if (hadError) return;
 
-        interpreter.interpret(expression);
+        interpreter.interpret(statements);
 
-//        System.out.println(new AstPrinter().print(expression));
     }
 
     private static void runPrompt() throws IOException {
