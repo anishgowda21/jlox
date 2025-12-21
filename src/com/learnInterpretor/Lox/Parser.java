@@ -8,11 +8,12 @@ import static com.learnInterpretor.Lox.TokenType.*;
 /*
 
 program        → declaration* EOF ;
-declaration    → varDecl| statement ;
+declaration    → varDecl | statement ;
 varDecl        → "var" IDENTIFIER ( "=" expression )? ";" ;
-statement      → exprStmt| printStmt ;
+statement      → exprStmt | printStmt | block ;
 exprStmt       → expression ";" ;
 printStmt      → "print" expression ";" ;
+block          → "{" declaration "}" ;
 expression     → expression     → assignment ;
 assignment     → IDENTIFIER "=" assignment | equality ;
 equality       → comparison ( ( "!=" | "==" ) comparison )* ;
@@ -48,21 +49,21 @@ class Parser {
     }
 
     private Stmt declaration() {
-        try{
-            if (match(VAR)) return  varDeclaration();
+        try {
+            if (match(VAR)) return varDeclaration();
             return statement();
-        }catch (ParseError error){
+        } catch (ParseError error) {
             synchronize();
             return null;
         }
     }
 
     private Stmt varDeclaration() {
-        Token name = consume(IDENTIFIER,"Expect variable name.");
+        Token name = consume(IDENTIFIER, "Expect variable name.");
 
         Expr initializer = null;
 
-        if(match(EQUAL)) {
+        if (match(EQUAL)) {
             initializer = expression();
         }
 
@@ -71,11 +72,21 @@ class Parser {
     }
 
 
-
     private Stmt statement() {
         if (match(PRINT)) return printStatement();
+        if (match(LEFT_BRACE)) return new Stmt.Block(block());
 
         return expressionStatement();
+    }
+
+    private List<Stmt> block() {
+        List<Stmt> statements = new ArrayList<>();
+
+        while (!check(RIGHT_BRACE) && !isAtEnd()) {
+            statements.add(declaration());
+        }
+        consume(RIGHT_BRACE, "Expect '}' after block.");
+        return statements;
     }
 
     private Stmt printStatement() {
@@ -94,7 +105,7 @@ class Parser {
         return assignment();
     }
 
-    private Expr assignment(){
+    private Expr assignment() {
         Expr expr = equality();
 
         if (match(EQUAL)) {
@@ -102,7 +113,7 @@ class Parser {
             Expr value = assignment();
 
             if (expr instanceof Expr.Variable) {
-                Token name = ((Expr.Variable)expr).name;
+                Token name = ((Expr.Variable) expr).name;
                 return new Expr.Assign(name, value);
             }
 
