@@ -7,15 +7,22 @@ import static com.learnInterpretor.Lox.TokenType.*;
 
 /*
 
-expression     → equality ;
-equality       → comparison ( ( "!=" | "==" ) comparison )* ;          <------Lowset Precedence
+program        → declaration* EOF ;
+declaration    → varDecl| statement ;
+varDecl        → "var" IDENTIFIER ( "=" expression )? ";" ;
+statement      → exprStmt| printStmt ;
+exprStmt       → expression ";" ;
+printStmt      → "print" expression ";" ;
+expression     → expression     → assignment ;
+assignment     → IDENTIFIER "=" assignment | equality ;
+equality       → comparison ( ( "!=" | "==" ) comparison )* ;
 comparison     → term ( ( ">" | ">=" | "<" | "<=" ) term )* ;
 term           → factor ( ( "-" | "+" ) factor )* ;
 factor         → unary ( ( "/" | "*" ) unary )* ;
 unary          → ( "!" | "-" ) unary
                | primary ;
 primary        → NUMBER | STRING | "true" | "false" | "nil"
-               | "(" expression ")" ;                                   <------Highest Precedence
+               | "(" expression ")" | IDENTIFIER;
 
 for example: in 5-3+5 == 4/43*34 we consider the == at end.
 */

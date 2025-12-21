@@ -11,7 +11,7 @@ abstract class Stmt {
         R visitVarStmt(Var stmt);
     }
 
-    static class Expression extends Stmt {
+    public static class Expression extends Stmt {
         Expression(Expr expression) {
             this.expression = expression;
         }
@@ -40,7 +40,7 @@ abstract class Stmt {
     public static class Var extends Stmt {
         Var(Token name, Expr initializer) {
             this.name = name;
-            this.initializer = initializer;
+                this.initializer = initializer;
         }
 
         @Override
