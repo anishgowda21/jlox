@@ -1,5 +1,7 @@
-var a = 1;
-{
-  var a = a + 2;
-  print a;
+var a = 11;
+
+if(a > 100 and a < 150){
+    print "hundred";
+}else{
+    print "less hundred";
 }

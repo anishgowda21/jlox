@@ -16,7 +16,9 @@ ifStmt         → "if" "(" expression ")" statement ( "else" statement )? ;
 printStmt      → "print" expression ";" ;
 block          → "{" declaration "}" ;
 expression     → assignment ;
-assignment     → IDENTIFIER "=" assignment | equality ;
+assignment     → IDENTIFIER "=" assignment | logic_or ;
+logic_or       → logic_end ("or" logic_and )* ;
+logic_and      → equality ("and" equality )* ;
 equality       → comparison ( ( "!=" | "==" ) comparison )* ;
 comparison     → term ( ( ">" | ">=" | "<" | "<=" ) term )* ;
 term           → factor ( ( "-" | "+" ) factor )* ;
@@ -86,11 +88,11 @@ class Parser {
 
         Stmt theBranch = statement();
         Stmt elseBranch = null;
-        if(match(ELSE)){
+        if (match(ELSE)) {
             elseBranch = statement();
         }
 
-        return new Stmt.If(condition,theBranch,elseBranch);
+        return new Stmt.If(condition, theBranch, elseBranch);
     }
 
     private List<Stmt> block() {
@@ -120,7 +122,7 @@ class Parser {
     }
 
     private Expr assignment() {
-        Expr expr = equality();
+        Expr expr = or();
 
         if (match(EQUAL)) {
             Token equals = previous();
@@ -132,6 +134,30 @@ class Parser {
             }
 
             throw error(equals, "Invalid assignment target.");
+        }
+
+        return expr;
+    }
+
+    private Expr or() {
+        Expr expr = and();
+
+        while (match(OR)) {
+            Token operator = previous();
+            Expr right = and();
+            expr = new Expr.Logical(expr, operator, right);
+        }
+
+        return expr;
+    }
+
+    private Expr and() {
+        Expr expr = equality();
+
+        while (match(AND)) {
+            Token operator = previous();
+            Expr right = equality();
+            expr = new Expr.Logical(expr, operator, expr);
         }
 
         return expr;
