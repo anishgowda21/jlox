@@ -3,69 +3,79 @@ package com.learnInterpretor.Lox;
 import java.util.List;
 
 abstract class Stmt {
-    interface Visitor<R> {
-        R visitBlockStmt(Block stmt);
-
-        R visitExpressionStmt(Expression stmt);
-
-        R visitPrintStmt(Print stmt);
-
-        R visitVarStmt(Var stmt);
+  interface Visitor<R> {
+    R visitBlockStmt(Block stmt);
+    R visitExpressionStmt(Expression stmt);
+    R visitIfStmt(If stmt);
+    R visitPrintStmt(Print stmt);
+    R visitVarStmt(Var stmt);
+  }
+  public static class Block extends Stmt {
+    Block(List<Stmt> statements) {
+      this.statements = statements;
     }
 
-    public static class Block extends Stmt {
-        Block(List<Stmt> statements) {
-            this.statements = statements;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitBlockStmt(this);
-        }
-
-        final List<Stmt> statements;
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitBlockStmt(this);
     }
 
-    public static class Expression extends Stmt {
-        Expression(Expr expression) {
-            this.expression = expression;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitExpressionStmt(this);
-        }
-
-        final Expr expression;
+    final List<Stmt> statements;
+  }
+  public static class Expression extends Stmt {
+    Expression(Expr expression) {
+      this.expression = expression;
     }
 
-    public static class Print extends Stmt {
-        Print(Expr expression) {
-            this.expression = expression;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitPrintStmt(this);
-        }
-
-        final Expr expression;
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitExpressionStmt(this);
     }
 
-    public static class Var extends Stmt {
-        Var(Token name, Expr initializer) {
-            this.name = name;
-            this.initializer = initializer;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitVarStmt(this);
-        }
-
-        final Token name;
-        final Expr initializer;
+    final Expr expression;
+  }
+  public static class If extends Stmt {
+    If(Expr condition, Stmt theBranch, Stmt elseBranch) {
+      this.condition = condition;
+      this.theBranch = theBranch;
+      this.elseBranch = elseBranch;
     }
 
-    abstract <R> R accept(Visitor<R> visitor);
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitIfStmt(this);
+    }
+
+    final Expr condition;
+    final Stmt theBranch;
+    final Stmt elseBranch;
+  }
+  public static class Print extends Stmt {
+    Print(Expr expression) {
+      this.expression = expression;
+    }
+
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitPrintStmt(this);
+    }
+
+    final Expr expression;
+  }
+  public static class Var extends Stmt {
+    Var(Token name, Expr initializer) {
+      this.name = name;
+      this.initializer = initializer;
+    }
+
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitVarStmt(this);
+    }
+
+    final Token name;
+    final Expr initializer;
+  }
+
+  abstract <R> R accept(Visitor<R> visitor);
 }
