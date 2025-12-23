@@ -107,6 +107,7 @@ public class GenerateAst {
                 "If         : Expr condition, Stmt theBranch," +
                         " Stmt elseBranch",
                 "Print      : Expr expression",
+                "Return     : Token Keyword, Expr value",
                 "Var        : Token name, Expr initializer",
                 "While      : Expr condition, Stmt body"
         ));
