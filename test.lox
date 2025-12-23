@@ -1,7 +1,5 @@
-var a = clock();
-var i = 0;
-while(i<100000000){
-    i = i+1;
+fun sayHi(first, last) {
+  print "Hi, " + first + " " + last + "!";
 }
-var b = clock();
-print b-a;
+
+sayHi("Dear", "Reader");

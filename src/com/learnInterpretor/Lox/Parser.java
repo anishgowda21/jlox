@@ -9,7 +9,10 @@ import static com.learnInterpretor.Lox.TokenType.*;
 /*
 
 program        → declaration* EOF ;
-declaration    → varDecl | statement ;
+declaration    → funDecl | varDecl | statement ;
+funDecl        → "fun" function ;
+function       → IDENTIFIER "(" parameters? ")" block ;
+parameters     → IDENTIFIER ( "," IDENTIFIER )* ;
 varDecl        → "var" IDENTIFIER ( "=" expression )? ";" ;
 statement      → exprStmt | forStmt | ifStmt | printStmt | whileStmt | block ;
 exprStmt       → expression ";" ;
@@ -56,12 +59,37 @@ class Parser {
 
     private Stmt declaration() {
         try {
+            if (match(FUN)) return functionDeclaration("function");
             if (match(VAR)) return varDeclaration();
             return statement();
         } catch (ParseError error) {
             synchronize();
             return null;
         }
+    }
+
+    private Stmt functionDeclaration(String kind) {
+        Token name = consume(IDENTIFIER, "Expect " + kind + " name.");
+
+        consume(LEFT_PAREN, "Expect '(' after " + kind + " name.");
+        List<Token> parameters = new ArrayList<>();
+
+        if (!check(RIGHT_PAREN)) {
+            do {
+
+                if (parameters.size() >= 255) {
+                    error(peek(), "Can't have more than 255 parameters.");
+                }
+                parameters.add(consume(IDENTIFIER, "Expect parameter name."));
+            } while (match(COMMA));
+        }
+        consume(RIGHT_PAREN, "Expect ')' after parameters.");
+
+        consume(LEFT_BRACE, "Expect '{' before " + kind + " body.");
+
+        List<Stmt> body = block();
+
+        return new Stmt.Function(name, parameters, body);
     }
 
     private Stmt varDeclaration() {
@@ -284,13 +312,13 @@ class Parser {
         return call();
     }
 
-    private Expr call(){
+    private Expr call() {
         Expr expr = primary();
 
-        while (true){
-            if(match(LEFT_PAREN)){
+        while (true) {
+            if (match(LEFT_PAREN)) {
                 expr = finishCall(expr);
-            }else{
+            } else {
                 break;
             }
         }
@@ -341,21 +369,21 @@ class Parser {
         }
     }
 
-    private Expr finishCall(Expr callee){
+    private Expr finishCall(Expr callee) {
         List<Expr> arguments = new ArrayList<>();
 
-        if(!check(RIGHT_PAREN)){
+        if (!check(RIGHT_PAREN)) {
             do {
                 if (arguments.size() >= 255) {
                     error(peek(), "Can't have more than 255 arguments.");
                 }
                 arguments.add(expression());
-            }while (match(COMMA));
+            } while (match(COMMA));
         }
 
-        Token paren = consume(RIGHT_PAREN,"Expect ')' after arguments.");
+        Token paren = consume(RIGHT_PAREN, "Expect ')' after arguments.");
 
-        return new Expr.Call(callee,paren,arguments);
+        return new Expr.Call(callee, paren, arguments);
     }
 
     private boolean match(TokenType... types) {
