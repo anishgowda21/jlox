@@ -65,9 +65,9 @@ abstract class Stmt {
     }
 
     public static class If extends Stmt {
-        If(Expr condition, Stmt theBranch, Stmt elseBranch) {
+        If(Expr condition, Stmt thenBranch, Stmt elseBranch) {
             this.condition = condition;
-            this.theBranch = theBranch;
+            this.thenBranch = thenBranch;
             this.elseBranch = elseBranch;
         }
 
@@ -77,7 +77,7 @@ abstract class Stmt {
         }
 
         final Expr condition;
-        final Stmt theBranch;
+        final Stmt thenBranch;
         final Stmt elseBranch;
     }
 
@@ -96,7 +96,7 @@ abstract class Stmt {
 
     public static class Return extends Stmt {
         Return(Token Keyword, Expr value) {
-            this.Keyword = Keyword;
+            this.keyword = Keyword;
             this.value = value;
         }
 
@@ -105,7 +105,7 @@ abstract class Stmt {
             return visitor.visitReturnStmt(this);
         }
 
-        final Token Keyword;
+        final Token keyword;
         final Expr value;
     }
 
