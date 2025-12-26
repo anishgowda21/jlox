@@ -1,11 +1,7 @@
-var a = "global";
-{
-  fun showA() {
-    print a;
-  }
-
-  showA();
-  var b = a;
-
-  showA();
+class TestClass{
+    Test(){
+        print "Hello";
+    }
 }
+
+print TestClass;

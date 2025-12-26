@@ -5,24 +5,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Stack;
 
-public class Resolver implements Expr.Visitor<Void>,Stmt.Visitor<Void>{
+public class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
     private final Interpreter interpreter;
-    private final Stack<Map<String,Boolean>> scopes = new Stack<>();
+    private final Stack<Map<String, Boolean>> scopes = new Stack<>();
     private FunctionType currentFunction = FunctionType.NONE;
 
-    Resolver(Interpreter interpreter){
+    Resolver(Interpreter interpreter) {
         this.interpreter = interpreter;
     }
 
     private enum FunctionType {
-        NONE,
-        FUNCTION
+        NONE, FUNCTION
     }
 
     @Override
     public Void visitAssignExpr(Expr.Assign expr) {
         resolve(expr.value);
-        resolveLocal(expr,expr.name);
+        resolveLocal(expr, expr.name);
         return null;
     }
 
@@ -70,19 +69,26 @@ public class Resolver implements Expr.Visitor<Void>,Stmt.Visitor<Void>{
 
     @Override
     public Void visitVariableExpr(Expr.Variable expr) {
-        if(!scopes.isEmpty() && scopes.peek().get(expr.name.lexeme) == Boolean.FALSE){
+        if (!scopes.isEmpty() && scopes.peek().get(expr.name.lexeme) == Boolean.FALSE) {
             Lox.error(expr.name, "Can't read local variable in its own initializer.");
         }
 
-        resolveLocal(expr,expr.name);
+        resolveLocal(expr, expr.name);
         return null;
     }
 
     @Override
-    public Void visitBlockStmt(Stmt.Block stmt){
+    public Void visitBlockStmt(Stmt.Block stmt) {
         beginScope();
         resolve(stmt.statements);
         endScope();
+        return null;
+    }
+
+    @Override
+    public Void visitClassStmt(Stmt.Class stmt) {
+        declare(stmt.name);
+        define(stmt.name);
         return null;
     }
 
@@ -129,9 +135,9 @@ public class Resolver implements Expr.Visitor<Void>,Stmt.Visitor<Void>{
     }
 
     @Override
-    public Void visitVarStmt(Stmt.Var stmt){
+    public Void visitVarStmt(Stmt.Var stmt) {
         declare(stmt.name);
-        if(stmt.initializer != null){
+        if (stmt.initializer != null) {
             resolve(stmt.initializer);
         }
         define(stmt.name);
@@ -145,43 +151,42 @@ public class Resolver implements Expr.Visitor<Void>,Stmt.Visitor<Void>{
         return null;
     }
 
-    private void beginScope(){
-        scopes.push(new HashMap<String,Boolean>());
+    private void beginScope() {
+        scopes.push(new HashMap<String, Boolean>());
     }
 
-    private void declare(Token name){
+    private void declare(Token name) {
         if (scopes.isEmpty()) return;
 
-        Map<String,Boolean> scope = scopes.peek();
+        Map<String, Boolean> scope = scopes.peek();
 
         if (scope.containsKey(name.lexeme)) {
-            Lox.error(name,
-                    "Already a variable with this name in this scope.");
+            Lox.error(name, "Already a variable with this name in this scope.");
         }
 
-        scope.put(name.lexeme,false);
+        scope.put(name.lexeme, false);
     }
 
-    private void define(Token name){
+    private void define(Token name) {
         if (scopes.isEmpty()) return;
-        scopes.peek().put(name.lexeme,true);
+        scopes.peek().put(name.lexeme, true);
     }
 
-    private void endScope(){
+    private void endScope() {
         scopes.pop();
     }
 
-    public void resolve(List<Stmt> statements){
-        for(Stmt statement:statements){
+    public void resolve(List<Stmt> statements) {
+        for (Stmt statement : statements) {
             resolve(statement);
         }
     }
 
-    private void resolve(Stmt statement){
+    private void resolve(Stmt statement) {
         statement.accept(this);
     }
 
-    private void resolve(Expr expression){
+    private void resolve(Expr expression) {
         expression.accept(this);
     }
 
@@ -189,7 +194,7 @@ public class Resolver implements Expr.Visitor<Void>,Stmt.Visitor<Void>{
         FunctionType enclosingFunction = currentFunction;
         currentFunction = type;
         beginScope();
-        for (Token param: function.params){
+        for (Token param : function.params) {
             declare(param);
             define(param);
         }
@@ -199,10 +204,10 @@ public class Resolver implements Expr.Visitor<Void>,Stmt.Visitor<Void>{
         currentFunction = enclosingFunction;
     }
 
-    private void resolveLocal(Expr expr, Token name){
+    private void resolveLocal(Expr expr, Token name) {
         for (int i = scopes.size() - 1; i >= 0; i--) {
-            if(scopes.get(i).containsKey(name.lexeme)){
-                interpreter.resolve(expr,scopes.size()-1-i);
+            if (scopes.get(i).containsKey(name.lexeme)) {
+                interpreter.resolve(expr, scopes.size() - 1 - i);
                 return;
             }
         }

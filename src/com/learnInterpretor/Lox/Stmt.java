@@ -6,6 +6,8 @@ abstract class Stmt {
     interface Visitor<R> {
         R visitBlockStmt(Block stmt);
 
+        R visitClassStmt(Class stmt);
+
         R visitExpressionStmt(Expression stmt);
 
         R visitFunctionStmt(Function stmt);
@@ -32,6 +34,21 @@ abstract class Stmt {
         }
 
         final List<Stmt> statements;
+    }
+
+    public static class Class extends Stmt {
+        Class(Token name, List<Stmt.Function> methods) {
+            this.name = name;
+            this.methods = methods;
+        }
+
+        @Override
+        <R> R accept(Visitor<R> visitor) {
+            return visitor.visitClassStmt(this);
+        }
+
+        final Token name;
+        final List<Stmt.Function> methods;
     }
 
     public static class Expression extends Stmt {
@@ -95,8 +112,8 @@ abstract class Stmt {
     }
 
     public static class Return extends Stmt {
-        Return(Token Keyword, Expr value) {
-            this.keyword = Keyword;
+        Return(Token keyword, Expr value) {
+            this.keyword = keyword;
             this.value = value;
         }
 
