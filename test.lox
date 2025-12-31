@@ -1,9 +1,11 @@
 class Person {
+   init (name){
+       this.name=name;
+   }
   greet() {
     print "Hii "+this.name;
   }
 }
 
-var p = Person();
-p.name = "Tom";
+var p = Person("Tom");
 p.greet();
