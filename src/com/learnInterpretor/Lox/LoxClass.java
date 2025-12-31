@@ -8,7 +8,7 @@ public class LoxClass implements LoxCallable {
     final LoxClass superclass;
     private final Map<String, LoxFunction> methods;
 
-    LoxClass(String name, LoxClass superclass,Map<String,LoxFunction> methods) {
+    LoxClass(String name, LoxClass superclass, Map<String, LoxFunction> methods) {
         this.name = name;
         this.methods = methods;
         this.superclass = superclass;

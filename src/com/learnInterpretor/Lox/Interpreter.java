@@ -169,10 +169,10 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
     @Override
     public Object visitSuperExpr(Expr.Super expr) {
         int distance = locals.get(expr);
-        LoxClass superclass = (LoxClass)environment.getAt(
+        LoxClass superclass = (LoxClass) environment.getAt(
                 distance, "super");
 
-        LoxInstance object = (LoxInstance)environment.getAt(
+        LoxInstance object = (LoxInstance) environment.getAt(
                 distance - 1, "this");
 
         LoxFunction method = superclass.findMethod(expr.method.lexeme);
@@ -241,7 +241,7 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
             LoxFunction function = new LoxFunction(method, environment, method.name.lexeme.equals("init"));
             methods.put(method.name.lexeme, function);
         }
-        LoxClass klass = new LoxClass(stmt.name.lexeme, (LoxClass)superclass, methods);
+        LoxClass klass = new LoxClass(stmt.name.lexeme, (LoxClass) superclass, methods);
         if (superclass != null) {
             environment = environment.enclosing;
         }
