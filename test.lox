@@ -1,11 +1,23 @@
-class Person {
+class Human{
+    sayHii(){
+        print "Human says hii";
+    }
+}
+
+class Person < Human {
    init (name){
        this.name=name;
    }
-  greet() {
-    print "Hii "+this.name;
+  sayHii() {
+    print this.name + "Says hii";
+  }
+
+  genHii(){
+    super.sayHii();
   }
 }
 
+
 var p = Person("Tom");
-p.greet();
+p.genHii();
+p.sayHii();
