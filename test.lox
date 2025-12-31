@@ -1,7 +1,7 @@
-class TestClass{
-    Test(){
-        print "Hello";
-    }
+class Bacon {
+  eat() {
+    print "Crunch crunch crunch!";
+  }
 }
 
-print TestClass;
+Bacon().eat();

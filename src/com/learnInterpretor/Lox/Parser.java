@@ -24,7 +24,7 @@ printStmt      → "print" expression ";" ;
 whileStmt      → "while" "(" expression ")" statement;
 block          → "{" declaration "}" ;
 expression     → assignment ;
-assignment     → IDENTIFIER "=" assignment | logic_or ;
+assignment     → ( call "." )? IDENTIFIER "=" assignment | logic_or ;
 logic_or       → logic_end ("or" logic_and )* ;
 logic_and      → equality ("and" equality )* ;
 equality       → comparison ( ( "!=" | "==" ) comparison )* ;
@@ -32,7 +32,7 @@ comparison     → term ( ( ">" | ">=" | "<" | "<=" ) term )* ;
 term           → factor ( ( "-" | "+" ) factor )* ;
 factor         → unary ( ( "/" | "*" ) unary )* ;
 unary          → ( "!" | "-" ) unary | call ;
-call           → primary ( "(" arguments? ")" )* ;
+call           → primary ( "(" arguments? ")" | "." IDENTIFIER)* ;
 argument       → expression ( "," expression )* ;
 primary        → NUMBER | STRING | "true" | "false" | "nil" | "(" expression ")" | IDENTIFIER;
 
@@ -249,6 +249,8 @@ class Parser {
             if (expr instanceof Expr.Variable) {
                 Token name = ((Expr.Variable) expr).name;
                 return new Expr.Assign(name, value);
+            } else if (expr instanceof Expr.Get get) {
+                return new Expr.Set(get.object, get.name, value);
             }
 
             error(equals, "Invalid assignment target.");
@@ -344,6 +346,9 @@ class Parser {
         while (true) {
             if (match(LEFT_PAREN)) {
                 expr = finishCall(expr);
+            } else if (match(DOT)) {
+                Token name = consume(IDENTIFIER, "Expect property name after '.'.");
+                expr = new Expr.Get(expr, name);
             } else {
                 break;
             }
