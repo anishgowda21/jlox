@@ -1,7 +1,9 @@
-class Bacon {
-  eat() {
-    print "Crunch crunch crunch!";
+class Person {
+  greet() {
+    print "Hii "+this.name;
   }
 }
 
-Bacon().eat();
+var p = Person();
+p.name = "Tom";
+p.greet();
